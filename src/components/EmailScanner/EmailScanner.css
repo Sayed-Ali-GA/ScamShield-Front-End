@@ -1,0 +1,211 @@
+
+.page.email {
+    width: 100%;
+    max-width: 52rem;
+    gap: 1.5rem;
+}
+
+.page.email .head {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 2rem 0 .5rem;
+    gap: .8rem;
+}
+
+.page.email .head .icon {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 1rem;
+}
+
+.page.email .head h2 {
+    font-size: clamp(1.7rem, 4vw, 2.2rem);
+}
+
+.page.email .head p {
+    max-width: 32rem;
+}
+
+.email-panel {
+    display: grid;
+    gap: 1.25rem;
+    padding: clamp(1rem, 4vw, 2rem);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+}
+
+.email-dropzone {
+    position: relative;
+    min-height: 15rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .7rem;
+    padding: 2rem 1rem;
+    border: 2px dashed var(--line);
+    border-radius: .85rem;
+    background: var(--bg);
+    cursor: pointer;
+    text-align: center;
+    transition: border-color .2s ease, background .2s ease;
+}
+
+.email-dropzone:hover,
+.email-dropzone.dragging,
+.email-dropzone:focus-within {
+    border-color: var(--c);
+    background: color-mix(in srgb, var(--c) 5%, var(--card));
+}
+
+.email-dropzone input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.email-upload-icon {
+    width: 4rem;
+    height: 4rem;
+    display: grid;
+    place-items: center;
+    margin-bottom: .3rem;
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--c) 12%, var(--card));
+    color: var(--c);
+}
+
+.email-upload-icon svg {
+    width: 2rem;
+    height: 2rem;
+}
+
+.email-dropzone strong {
+    font-size: 1.05rem;
+    color: var(--ink);
+}
+
+.email-upload-text {
+    color: var(--soft);
+    font-size: .9rem;
+}
+
+.email-format {
+    margin-top: .3rem;
+    padding: .3rem .75rem;
+    border: 1px solid var(--line);
+    border-radius: 2rem;
+    color: var(--soft);
+    font-size: .75rem;
+    font-weight: 600;
+}
+
+.email-file {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    min-width: 0;
+    padding: .9rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: .75rem;
+    background: var(--bg);
+}
+
+.email-file-icon {
+    flex: none;
+    width: 2.7rem;
+    height: 2.7rem;
+    display: grid;
+    place-items: center;
+    border-radius: .65rem;
+    background: color-mix(in srgb, var(--c) 12%, var(--card));
+    color: var(--c);
+    font-size: 1.3rem;
+}
+
+.email-file-info {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: .15rem;
+}
+
+.email-file-info strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .9rem;
+}
+
+.email-file-info span {
+    color: var(--soft);
+    font-size: .8rem;
+}
+
+.email-remove {
+    flex: none;
+    width: 2.3rem;
+    min-height: 2.3rem;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: transparent;
+    color: var(--soft);
+}
+
+.email-remove:hover {
+    background: var(--tint);
+    color: var(--ink);
+}
+
+.email-actions {
+    display: grid;
+    gap: .8rem;
+}
+
+.email-actions p {
+    font-size: .8rem;
+    text-align: center;
+}
+
+.email-actions button {
+    min-height: 3.3rem;
+}
+
+.email-safety {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    padding: .8rem 1rem;
+    color: var(--soft);
+    text-align: center;
+}
+
+.email-safety svg {
+    flex: none;
+    color: var(--c);
+    font-size: 1.15rem;
+}
+
+.email-safety p {
+    font-size: .82rem;
+}
+
+@media (max-width: 600px) {
+    .page.email .head {
+        padding-top: 1rem;
+    }
+
+    .email-dropzone {
+        min-height: 13rem;
+    }
+
+    .email-safety {
+        align-items: flex-start;
+    }
+}

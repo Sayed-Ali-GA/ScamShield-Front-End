@@ -1,0 +1,14 @@
+.scanning{display:grid;justify-items:center;gap:1rem;padding:1.5rem;background:var(--card);border:1px solid var(--line);border-radius:.75rem}
+.scanning svg{width:min(17rem,100%)}
+.scanning rect{fill:var(--card);stroke:var(--line)}
+.scanning svg>path{stroke:var(--line)}
+.lens{animation:search 2.6s ease-in-out infinite;transform-origin:125px 75px}
+.scanning ol{list-style:none;margin:0;padding:0;width:100%;max-width:22rem;display:grid;gap:.5rem}
+.scanning li{display:flex;align-items:center;gap:.7rem;opacity:.4;font-size:.92rem}
+.scanning li i{flex:none;width:1.4rem;height:1.4rem;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:.8rem}
+.scanning li.done,.scanning li.now{opacity:1}
+.scanning li.done i{background:var(--c);border-color:var(--c);color:var(--on)}
+.scanning li.now i{border-color:var(--c);border-top-color:transparent;animation:spin .8s linear infinite}
+.scanning progress{width:100%;max-width:22rem;height:.4rem;accent-color:var(--c)}
+@keyframes search{25%{transform:translate(-22px,-18px)}50%{transform:translate(20px,4px)}75%{transform:translate(-14px,36px)}}
+@keyframes spin{to{transform:rotate(360deg)}}

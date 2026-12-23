@@ -1,0 +1,98 @@
+
+.bar {
+    position: sticky;
+    top: env(safe-area-inset-top);
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+    padding: .6rem .9rem;
+    background: color-mix(in srgb, var(--card) 88%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    backdrop-filter: blur(18px) saturate(180%);
+    border: 1px solid var(--line);
+    border-radius: 1.1rem;
+    box-shadow: 0 .3rem 1.5rem #00000008;
+}
+
+.logo {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-weight: 700;
+    min-height: 2.5rem;
+    color: var(--ink);
+}
+
+.logo svg {
+    width: 1.6rem;
+    height: 1.6rem;
+    color: var(--c);
+}
+
+.bar > div {
+    display: flex;
+    gap: .2rem;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.bar > div::-webkit-scrollbar {
+    display: none;
+}
+
+.bar > div a {
+    white-space: nowrap;
+    padding: .45rem .8rem;
+    border-radius: .7rem;
+    font-size: .92rem;
+    font-weight: 500;
+    color: var(--soft);
+    transition: background .2s ease, color .2s ease;
+}
+
+.bar > div a:hover {
+    background: var(--tint);
+    color: var(--ink);
+}
+
+.bar > div a.active {
+    background: var(--c);
+    color: var(--on);
+}
+
+.foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+}
+
+.foot p {
+    max-width: 32rem;
+    font-size: .85rem;
+}
+
+@media (max-width: 36rem) {
+    .bar > div {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .bar > div a {
+        padding: .45rem .6rem;
+        font-size: .85rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bar > div a {
+        transition: none;
+    }
+}
