@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+const MIN_TIME = 2600;
+
 export const useScan = (scan) => {
     const [result, setResult] = useState(null);
     const [error, setError] = useState("");
@@ -13,8 +15,9 @@ export const useScan = (scan) => {
     const run = async (input) => {
         reset();
         setLoading(true);
+        const wait = new Promise((resolve) => setTimeout(resolve, MIN_TIME));
         try {
-            setResult(await scan(input));
+            setResult(await Promise.resolve().then(() => scan(input)).finally(() => wait));
         } catch (e) {
             setError(e.message);
         } finally {

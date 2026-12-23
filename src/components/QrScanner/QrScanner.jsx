@@ -1,9 +1,11 @@
-
 import { useState } from "react";
 import { scanQr } from "../../services/QRScannerServices";
-import ScanResult from "../ScanResult/ScanResult";
-import { useScan } from "../ScanResult/useScan";
 import QrCamera from "./QrCamera";
+import "./QrScanner.css";
+import ScanResult from "../ScanResult/ScanResult";
+import Scanning from "../Scanning/Scanning";
+import { useScan } from "../ScanResult/useScan";
+import PageShell from "../Layout/PageShell";
 
 const MAX_SIZE = 5 * 1024 * 1024;
 
@@ -43,41 +45,31 @@ const QrScanner = () => {
         if (value) run(value);
     };
 
-    if (cameraOn) return <QrCamera onClose={closeCamera} />;
+    if (cameraOn) {
+        return (
+            <PageShell type="qr" title="QR Scanner" text="Hold the code steady inside the frame.">
+                <div className="camwrap"><QrCamera onClose={closeCamera} /></div>
+            </PageShell>
+        );
+    }
 
     return (
-        <>
-            <h2>QR Scanner</h2>
-            <p>Upload a QR code image or use your camera to check where it leads.</p>
-
-            <section>
+        <PageShell type="qr" title="QR Scanner" text="Upload a QR code image or use your camera to check where it leads.">
+            <section className="panel">
                 <label htmlFor="file">QR Image</label>
-                <br />
-                <input
-                    id="file"
-                    type="file"
-                    accept="image/*"
-                    onChange={handleChange}
-                    disabled={loading && text !== ""}
-                />
-                <button onClick={() => run(file)} disabled={loading || !file}>
-                    {loading && !text ? "Scanning..." : "Scan"}
-                </button>
-                <br />
-                <button onClick={() => setCameraOn(true)} disabled={loading}>
-                    Scan with Camera
-                </button>
+                <input id="file" type="file" accept="image/*" disabled={loading} onChange={handleChange} />
+                <button onClick={() => run(file)} disabled={loading || !file}>{loading && !text ? "Scanning..." : "Scan"}</button>
+                <button className="secondary" onClick={() => setCameraOn(true)} disabled={loading}>Scan with Camera</button>
             </section>
 
             {text && (
-                <p role="status" style={{ overflowWrap: "anywhere" }}>
+                <p className="read" role="status">
                     {loading ? "Checking link…" : "QR code read"}<br />
                     <bdi>{text}</bdi>
                 </p>
             )}
-
-            <ScanResult result={result} error={error} />
-        </>
+            {loading ? <Scanning type="qr" /> : <ScanResult result={result} error={error} />}
+        </PageShell>
     );
 };
 

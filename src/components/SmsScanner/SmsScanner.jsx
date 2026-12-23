@@ -1,39 +1,24 @@
 import { useState } from "react";
 import { scanSms } from "../../services/SmSScannerServices";
 import ScanResult from "../ScanResult/ScanResult";
+import Scanning from "../Scanning/Scanning";
 import { useScan } from "../ScanResult/useScan";
+import PageShell from "../Layout/PageShell";
 
 const SmsScanner = () => {
     const [message, setMessage] = useState("");
     const { result, error, loading, run, reset } = useScan(scanSms);
 
     return (
-        <>
-            <h2>Message Scanner</h2>
-            <p>Paste a text message to check it for scam signs.</p>
-
-            <section>
+        <PageShell type="sms" title="Message Scanner" text="Paste a text message to check it for scam signs.">
+            <section className="panel">
                 <label htmlFor="sms">Message</label>
-                <br />
-                <textarea
-                    id="sms"
-                    dir="auto"
-                    rows="6"
-                    cols="50"
-                    value={message}
-                    onChange={(e) => {
-                        setMessage(e.target.value);
-                        reset();
-                    }}
-                />
-                <br />
-                <button onClick={() => run(message)} disabled={loading || !message.trim()}>
-                    {loading ? "Scanning..." : "Scan"}
-                </button>
+                <textarea id="sms" dir="auto" rows="6" value={message} disabled={loading}
+                    onChange={(e) => { setMessage(e.target.value); reset(); }} />
+                <button onClick={() => run(message)} disabled={loading || !message.trim()}>{loading ? "Scanning..." : "Scan"}</button>
             </section>
-
-            <ScanResult result={result} error={error} />
-        </>
+            {loading ? <Scanning type="sms" /> : <ScanResult result={result} error={error} />}
+        </PageShell>
     );
 };
 

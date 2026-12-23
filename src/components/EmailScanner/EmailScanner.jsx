@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { scanEmail } from "../../services/EmailScannerServices";
 import ScanResult from "../ScanResult/ScanResult";
+import Scanning from "../Scanning/Scanning";
 import { useScan } from "../ScanResult/useScan";
+import PageShell from "../Layout/PageShell";
 
 const MAX_SIZE = 5 * 1024 * 1024;
 
@@ -21,27 +23,14 @@ const EmailScanner = () => {
     };
 
     return (
-        <>
-            <h2>Email Scanner</h2>
-            <p>Upload an email file to check for potential phishing and security threats.</p>
-
-            <section>
+        <PageShell type="email" title="Email Scanner" text="Upload an email file to check for potential phishing and security threats.">
+            <section className="panel">
                 <label htmlFor="file">Email File (.eml)</label>
-                <br />
-
-                <input 
-                    id="file" 
-                    type="file" 
-                    accept=".eml,message/rfc822" 
-                    onChange={handleChange} 
-                />
-                <button onClick={() => run(file)} disabled={loading || !file}>
-                    {loading ? "Scanning..." : "Scan"}
-                </button>
+                <input id="file" type="file" accept=".eml,message/rfc822" disabled={loading} onChange={handleChange} />
+                <button onClick={() => run(file)} disabled={loading || !file}>{loading ? "Scanning..." : "Scan"}</button>
             </section>
-
-            <ScanResult result={result} error={error} />
-        </>
+            {loading ? <Scanning type="email" /> : <ScanResult result={result} error={error} />}
+        </PageShell>
     );
 };
 

@@ -1,0 +1,4 @@
+.read{padding:1rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.camwrap section{width:100%!important;margin:0!important;display:grid;gap:.75rem;text-align:center}
+.camwrap h2{display:none}
+.camwrap video{display:block;height:min(55dvh,30rem);object-fit:cover;border-radius:1rem!important;background:var(--tint)!important}

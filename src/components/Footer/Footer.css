@@ -1,0 +1,103 @@
+.foot {
+    width: 100%;
+    padding: 14px 5%;
+    margin-top: auto;
+    border-top: 1px solid var(--ag-border);
+    background: var(--ag-surface);
+}
+
+.foot-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+}
+
+.foot-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--ag-text);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.foot-logo svg {
+    font-size: 17px;
+}
+
+.foot-description {
+    margin: 0;
+    max-width: 430px;
+    color: var(--ag-muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.foot-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--ag-border);
+}
+
+.foot-copyright {
+    color: var(--ag-muted);
+    font-size: 10px;
+}
+
+.foot-developers {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.foot-developers a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--ag-muted);
+    text-decoration: none;
+    font-size: 11px;
+    transition: opacity 0.2s ease;
+}
+
+.foot-developers a svg {
+    font-size: 14px;
+}
+
+.foot-developers a:hover {
+    opacity: 0.65;
+}
+
+@media (max-width: 600px) {
+    .foot {
+        padding: 12px 4%;
+    }
+
+    .foot-main {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .foot-description {
+        max-width: 100%;
+    }
+
+    .foot-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .foot-developers {
+        gap: 12px;
+    }
+}

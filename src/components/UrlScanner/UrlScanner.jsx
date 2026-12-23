@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { scanUrl } from "../../services/UrlScannerServices";
 import ScanResult from "../ScanResult/ScanResult";
+import Scanning from "../Scanning/Scanning";
 import { useScan } from "../ScanResult/useScan";
+import PageShell from "../Layout/PageShell";
 
 const UrlScanner = () => {
     const [url, setUrl] = useState("");
@@ -13,30 +15,15 @@ const UrlScanner = () => {
     };
 
     return (
-        <>
-            <h2>URL Scanner</h2>
-            <p>Check a website URL for potential security threats.</p>
-
-            <form onSubmit={handleSubmit}>
+        <PageShell type="url" title="URL Scanner" text="Check a website URL for potential security threats.">
+            <form className="panel" onSubmit={handleSubmit}>
                 <label htmlFor="url">Website URL</label>
-                <br />
-                <input
-                    id="url"
-                    type="text"
-                    placeholder="example.com"
-                    value={url}
-                    onChange={(e) => {
-                        setUrl(e.target.value);
-                        reset();
-                    }}
-                />
-                <button disabled={loading || !url.trim()}>
-                    {loading ? "Scanning..." : "Scan"}
-                </button>
+                <input id="url" type="text" inputMode="url" autoCapitalize="none" autoCorrect="off" placeholder="example.com"
+                    value={url} disabled={loading} onChange={(e) => { setUrl(e.target.value); reset(); }} />
+                <button disabled={loading || !url.trim()}>{loading ? "Scanning..." : "Scan"}</button>
             </form>
-
-            <ScanResult result={result} error={error} />
-        </>
+            {loading ? <Scanning type="url" /> : <ScanResult result={result} error={error} />}
+        </PageShell>
     );
 };
 
