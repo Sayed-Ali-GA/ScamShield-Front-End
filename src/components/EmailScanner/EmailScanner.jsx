@@ -21,7 +21,7 @@ const EmailScanner = () => {
     };
 
     return (
-        <>
+        <main className="scanner-page">
             <h2>Email Scanner</h2>
             <p>Upload an email file to check for potential phishing and security threats.</p>
 
@@ -41,7 +41,7 @@ const EmailScanner = () => {
             </section>
 
             <ScanResult result={result} error={error} />
-        </>
+        </main>
     );
 };
 

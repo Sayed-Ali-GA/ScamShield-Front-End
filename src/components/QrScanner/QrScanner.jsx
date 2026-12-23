@@ -30,7 +30,7 @@ const QrScanner = () => {
     };
 
     return (
-        <>
+        <main className="scanner-page">
             <h2>QR Scanner</h2>
             <p>Upload a QR code image to check where it leads.</p>
 
@@ -49,7 +49,7 @@ const QrScanner = () => {
             </section>
 
             <ScanResult result={result} error={error} />
-        </>
+        </main>
     );
 };
 

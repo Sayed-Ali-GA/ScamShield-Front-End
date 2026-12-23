@@ -13,7 +13,7 @@ const UrlScanner = () => {
     };
 
     return (
-        <>
+        <main className="scanner-page">
             <h2>URL Scanner</h2>
             <p>Check a website URL for potential security threats.</p>
 
@@ -36,7 +36,7 @@ const UrlScanner = () => {
             </form>
 
             <ScanResult result={result} error={error} />
-        </>
+        </main>
     );
 };
 

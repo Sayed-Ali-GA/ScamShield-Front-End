@@ -8,7 +8,7 @@ const SmsScanner = () => {
     const { result, error, loading, run, reset } = useScan(scanSms);
 
     return (
-        <>
+        <main className="scanner-page">
             <h2>Message Scanner</h2>
             <p>Paste a text message to check it for scam signs.</p>
 
@@ -33,7 +33,7 @@ const SmsScanner = () => {
             </section>
 
             <ScanResult result={result} error={error} />
-        </>
+        </main>
     );
 };
 
