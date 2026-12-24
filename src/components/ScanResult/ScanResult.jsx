@@ -1,4 +1,3 @@
-
 import "./ScanResult.css";
 import {
     LuShieldCheck,
@@ -42,6 +41,13 @@ const CONFIG = {
     }
 };
 
+// Titles the back-end uses when part of the AI analysis did not run.
+const AI_FAILED = [
+    "AI analysis unavailable",
+    "AI link analysis unavailable",
+    "Link page not analyzed"
+];
+
 const group = (findings) => {
     const groups = new Map();
 
@@ -65,10 +71,10 @@ const group = (findings) => {
 const aiStatus = (findings) => {
     const ai = findings.filter((f) => f.source === "AIScanner");
 
-    if (ai.some((f) => f.title === "AI analysis unavailable")) {
+    if (ai.some((f) => AI_FAILED.includes(f.title))) {
         return {
-            label: "Unavailable",
-            description: "AI analysis could not be completed.",
+            label: "Incomplete",
+            description: "Part of the AI analysis could not be completed.",
             status: "unavailable"
         };
     }
@@ -92,7 +98,7 @@ const parseSafeBrowsing = (description) => {
     const text = String(description ?? "");
 
     const match = text.match(
-        /Google Safe Browsing flagged this URL:\s*(\S+?)\s*\(Unsafe:\s*\[([^\]]*)\]\)/i
+        /Google Safe Browsing flagged (?:this URL:\s*)?(\S+?)\s*\(Unsafe:\s*\[([^\]]*)\]\)/i
     );
 
     if (!match) return null;
@@ -212,6 +218,10 @@ const ScanResult = ({ result, error }) => {
 
     const ai = aiStatus(findings);
 
+    // SMS and Email always use the AI; URL and QR only for unknown domains.
+    const showAi = scanType === "SMS" || scanType === "EMAIL" ||
+        findings.some((f) => f.source === "AIScanner");
+
     return (
         <section className="scan-result">
 
@@ -284,7 +294,7 @@ const ScanResult = ({ result, error }) => {
                     </div>
                 </div>
 
-                {(scanType === "SMS" || scanType === "EMAIL") && (
+                {showAi && (
                     <div className={`ai-status ${ai.status}`}>
                         <div className="ai-icon">
                             <LuBrain size={19} />
