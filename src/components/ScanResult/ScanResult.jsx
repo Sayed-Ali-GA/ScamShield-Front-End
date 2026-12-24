@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import "./ScanResult.css";
 import {
     LuShieldCheck,
@@ -177,7 +178,40 @@ const FindingDescription = ({ item, source }) => {
     );
 };
 
+// Counts from 0 up to the target score.
+const useCountUp = (target, duration = 1200) => {
+    const [value, setValue] = useState(0);
+
+    useEffect(() => {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const start = performance.now();
+        let frame;
+
+        const tick = (now) => {
+            const progress = reduce
+                ? 1
+                : Math.max(0, Math.min((now - start) / duration, 1));
+
+            // Fast at the start, slower near the end.
+            setValue(Math.round(target * (1 - (1 - progress) ** 3)));
+
+            if (progress < 1) frame = requestAnimationFrame(tick);
+        };
+
+        frame = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(frame);
+    }, [target, duration]);
+
+    return value;
+};
+
 const ScanResult = ({ result, error }) => {
+    const score = Math.max(
+        0,
+        Math.min(100, Number(result?.riskAssessment?.score) || 0)
+    );
+    const shownScore = useCountUp(score);
+
     if (error) {
         return (
             <div className="scan-error" role="alert">
@@ -201,11 +235,6 @@ const ScanResult = ({ result, error }) => {
     const level = riskAssessment?.riskLevel?.toUpperCase();
     const config = CONFIG[level] || CONFIG.INFORMATIONAL;
     const VerdictIcon = config.icon;
-
-    const score = Math.max(
-        0,
-        Math.min(100, Number(riskAssessment?.score) || 0)
-    );
 
     const groupedFindings = group(findings);
 
@@ -239,7 +268,7 @@ const ScanResult = ({ result, error }) => {
                         </div>
 
                         <div className="risk-score">
-                            <strong>{score}</strong>
+                            <strong>{shownScore}</strong>
                             <span>/100</span>
                         </div>
                     </div>
@@ -247,7 +276,7 @@ const ScanResult = ({ result, error }) => {
                     <div className="score-progress">
                         <div className="score-progress-info">
                             <span>Risk score</span>
-                            <strong>{score}%</strong>
+                            <strong>{shownScore}%</strong>
                         </div>
 
                         <div
@@ -260,7 +289,7 @@ const ScanResult = ({ result, error }) => {
                         >
                             <div
                                 className="score-fill"
-                                style={{ width: `${score}%` }}
+                                style={{ width: `${shownScore}%`, transition: "none" }}
                             />
                         </div>
                     </div>
