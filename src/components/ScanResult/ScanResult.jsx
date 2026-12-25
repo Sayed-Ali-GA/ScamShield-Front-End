@@ -1,221 +1,171 @@
 import { useEffect, useState } from "react";
 import "./ScanResult.css";
 import {
-    LuShieldCheck,
-    LuShieldAlert,
-    LuShieldX,
-    LuTriangleAlert,
-    LuInfo,
-    LuChevronDown,
-    LuBrain,
-    LuCircleCheck,
-    LuExternalLink
+    LuShieldCheck, LuShieldAlert, LuShieldX, LuTriangleAlert,
+    LuInfo, LuPlus, LuBrain, LuCircleCheck, LuExternalLink
 } from "react-icons/lu";
 
 const ORDER = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFORMATIONAL"];
 
 const CONFIG = {
-    CRITICAL: {
-        label: "Critical Risk",
-        headline: "Dangerous content detected",
-        icon: LuShieldX
-    },
-    HIGH: {
-        label: "High Risk",
-        headline: "Potential scam detected",
-        icon: LuShieldAlert
-    },
-    MEDIUM: {
-        label: "Medium Risk",
-        headline: "Proceed with caution",
-        icon: LuTriangleAlert
-    },
-    LOW: {
-        label: "Low Risk",
-        headline: "No strong warning signs",
-        icon: LuShieldCheck
-    },
-    INFORMATIONAL: {
-        label: "Informational",
-        headline: "No significant risk detected",
-        icon: LuInfo
-    }
+    CRITICAL: { label: "Critical Risk", headline: "Dangerous content detected", icon: LuShieldX },
+    HIGH: { label: "High Risk", headline: "Potential scam detected", icon: LuShieldAlert },
+    MEDIUM: { label: "Medium Risk", headline: "Proceed with caution", icon: LuTriangleAlert },
+    LOW: { label: "Low Risk", headline: "No strong warning signs", icon: LuShieldCheck },
+    INFORMATIONAL: { label: "Informational", headline: "No significant risk detected", icon: LuInfo }
 };
 
 // Titles the back-end uses when part of the AI analysis did not run.
-const AI_FAILED = [
-    "AI analysis unavailable",
-    "AI link analysis unavailable",
-    "Link page not analyzed"
-];
+const AI_FAILED = ["AI analysis unavailable", "AI link analysis unavailable", "Link page not analyzed"];
+
+const EXPLANATIONS = {
+    SOCIAL_ENGINEERING: "This link may attempt to trick users into revealing sensitive information or taking unsafe actions.",
+    MALWARE: "This link has been associated with malicious software.",
+    UNWANTED_SOFTWARE: "This link has been associated with unwanted software.",
+    POTENTIALLY_HARMFUL_APPLICATION: "This link has been associated with a potentially harmful application."
+};
+
+const severityOf = (f) => {
+    const s = f.severity?.toUpperCase();
+    return ORDER.includes(s) ? s : "INFORMATIONAL";
+};
 
 const group = (findings) => {
     const groups = new Map();
-
     for (const finding of findings) {
-        const severity = finding.severity?.toUpperCase() || "INFORMATIONAL";
+        const severity = severityOf(finding);
         const key = `${severity}|${finding.title}`;
-
-        if (!groups.has(key)) {
-            groups.set(key, { ...finding, items: [] });
-        }
-
+        if (!groups.has(key)) groups.set(key, { ...finding, key, severity, items: [] });
         groups.get(key).items.push(finding.description);
     }
-
-    return [...groups.values()].sort(
-        (a, b) => ORDER.indexOf(a.severity?.toUpperCase()) -
-            ORDER.indexOf(b.severity?.toUpperCase())
-    );
+    return [...groups.values()].sort((a, b) => ORDER.indexOf(a.severity) - ORDER.indexOf(b.severity));
 };
 
 const aiStatus = (findings) => {
     const ai = findings.filter((f) => f.source === "AIScanner");
-
-    if (ai.some((f) => AI_FAILED.includes(f.title))) {
-        return {
-            label: "Incomplete",
-            description: "Part of the AI analysis could not be completed.",
-            status: "unavailable"
-        };
-    }
-
-    if (ai.length) {
-        return {
-            label: "Completed",
-            description: "AI analysis has been completed.",
-            status: "completed"
-        };
-    }
-
-    return {
-        label: "No findings",
-        description: "No AI findings were generated.",
-        status: "neutral"
-    };
+    if (ai.some((f) => AI_FAILED.includes(f.title)))
+        return { label: "Incomplete", description: "Part of the AI analysis could not be completed.", status: "unavailable" };
+    if (ai.length)
+        return { label: "Completed", description: "AI analysis has been completed.", status: "completed" };
+    return { label: "No findings", description: "No AI findings were generated.", status: "neutral" };
 };
 
 const parseSafeBrowsing = (description) => {
-    const text = String(description ?? "");
-
-    const match = text.match(
+    const match = String(description ?? "").match(
         /Google Safe Browsing flagged (?:this URL:\s*)?(\S+?)\s*\(Unsafe:\s*\[([^\]]*)\]\)/i
     );
-
     if (!match) return null;
-
-    const threats = [...match[2].matchAll(/"([^"]+)"/g)]
-        .map((item) => item[1]);
-
-    const explanations = {
-        SOCIAL_ENGINEERING:
-            "This link may attempt to trick users into revealing sensitive information or taking unsafe actions.",
-        MALWARE:
-            "This link has been associated with malicious software.",
-        UNWANTED_SOFTWARE:
-            "This link has been associated with unwanted software.",
-        POTENTIALLY_HARMFUL_APPLICATION:
-            "This link has been associated with a potentially harmful application."
-    };
-
+    const threats = [...match[2].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
     return {
         url: match[1].replace(/[.,;]+$/, ""),
         threats,
-        explanation: threats.length
-            ? threats.map((threat) => explanations[threat]).filter(Boolean).join(" ")
-            : "Google Safe Browsing identified this URL as unsafe."
+        explanation: threats.map((t) => EXPLANATIONS[t]).filter(Boolean).join(" ")
+            || "Google Safe Browsing identified this URL as unsafe."
     };
 };
 
-const getThreatLabel = (threat) =>
-    threat.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (char) =>
-        char.toUpperCase()
-    );
+const threatLabel = (t) => t.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
 
-const FindingDescription = ({ item, source }) => {
-    const safeBrowsing = parseSafeBrowsing(item);
-
-    if (safeBrowsing) {
-        return (
-            <div className="finding-evidence">
-                <div className="evidence-source">
-                    <span className="evidence-source-dot" />
-                    <span>{source || "Google Safe Browsing"}</span>
-                </div>
-
-                <p className="evidence-description">
-                    {safeBrowsing.explanation}
-                </p>
-
-                <div className="evidence-field">
-                    <span className="evidence-label">Detected URL</span>
-                    <div className="evidence-url">
-                        <span dir="ltr">{safeBrowsing.url}</span>
-                        <LuExternalLink size={15} />
-                    </div>
-                </div>
-
-                {safeBrowsing.threats.length > 0 && (
-                    <div className="evidence-field">
-                        <span className="evidence-label">Threat classification</span>
-                        <div className="evidence-threats">
-                            {safeBrowsing.threats.map((threat) => (
-                                <span className="threat-tag" key={threat}>
-                                    {getThreatLabel(threat)}
-                                </span>
-                            ))}
-                        </div>
-                    </div>
-                )}
-            </div>
-        );
-    }
-
-    return (
-        <p className="finding-description" dir="auto">
-            {String(item ?? "")}
-        </p>
-    );
-};
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Counts from 0 up to the target score.
-const useCountUp = (target, duration = 1200) => {
+const useCountUp = (target, duration = 2600) => {
     const [value, setValue] = useState(0);
-
     useEffect(() => {
-        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const reduce = reducedMotion();
         const start = performance.now();
         let frame;
-
         const tick = (now) => {
-            const progress = reduce
-                ? 1
-                : Math.max(0, Math.min((now - start) / duration, 1));
-
-            // Fast at the start, slower near the end.
-            setValue(Math.round(target * (1 - (1 - progress) ** 3)));
-
-            if (progress < 1) frame = requestAnimationFrame(tick);
+            const p = reduce ? 1 : Math.max(0, Math.min((now - start) / duration, 1));
+            // Gentle start and gentle stop; unrounded so the bar glides.
+            setValue(target * (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2));
+            if (p < 1) frame = requestAnimationFrame(tick);
         };
-
         frame = requestAnimationFrame(tick);
         return () => cancelAnimationFrame(frame);
     }, [target, duration]);
-
     return value;
 };
 
-const ScanResult = ({ result, error }) => {
-    const score = Math.max(
-        0,
-        Math.min(100, Number(result?.riskAssessment?.score) || 0)
+// The risk bar: colour is uncovered as the score pin glides along it.
+const RiskBar = ({ score, shown }) => (
+    <div
+        className="risk-bar" dir="ltr" role="meter" aria-label="Risk score"
+        aria-valuemin="0" aria-valuemax="100" aria-valuenow={score}
+        style={{ "--p": shown }}
+    >
+        <div className="rail">
+            <div className="pin"><strong>{Math.round(shown)}</strong></div>
+        </div>
+        <div className="track"><div className="liquid" /></div>
+        <div className="zones" aria-hidden="true">
+            <span>Safe</span><span>Caution</span><span>Danger</span>
+        </div>
+    </div>
+);
+
+const Evidence = ({ item, source }) => {
+    const sb = parseSafeBrowsing(item);
+    if (!sb) return <p className="evidence-text" dir="auto">{String(item ?? "")}</p>;
+
+    return (
+        <div className="evidence">
+            <strong>{source || "Google Safe Browsing"}</strong>
+            <p className="evidence-text">{sb.explanation}</p>
+            <div className="evidence-url">
+                <span dir="ltr">{sb.url}</span>
+                <LuExternalLink size={15} aria-hidden="true" />
+            </div>
+            <div className="threats">
+                {sb.threats.map((t) => <span key={t}>{threatLabel(t)}</span>)}
+            </div>
+        </div>
     );
-    const shownScore = useCountUp(score);
+};
+
+const Finding = ({ finding, startOpen }) => {
+    const [open, setOpen] = useState(startOpen);
+    const Icon = CONFIG[finding.severity].icon;
+
+    return (
+        <article onPointerMove={spotlight} className={`finding ${finding.severity.toLowerCase()} ${open ? "open" : ""}`}>
+            <button type="button" className="finding-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+                <Icon className="finding-icon" size={26} />
+                <span className="finding-title">
+                    <small>
+                        {CONFIG[finding.severity].label}
+                        {finding.items.length > 1 && `, ${finding.items.length} occurrences`}
+                    </small>
+                    <b dir="auto">{finding.title}</b>
+                </span>
+                <span className="finding-plus"><LuPlus size={18} /></span>
+            </button>
+            <div className="finding-panel">
+                <div>
+                    {finding.items.map((item, i) => <Evidence key={i} item={item} source={finding.source} />)}
+                </div>
+            </div>
+        </article>
+    );
+};
+
+// Lets the CSS spotlight follow the pointer.
+const spotlight = (e) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - box.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - box.top}px`);
+};
+
+const ScanResult = ({ result, error }) => {
+    const [filter, setFilter] = useState("ALL");
+    useEffect(() => setFilter("ALL"), [result]);
+    const score = Math.max(0, Math.min(100, Number(result?.riskAssessment?.score) || 0));
+    const shown = useCountUp(score);
 
     if (error) {
         return (
             <div className="scan-error" role="alert">
-                <LuTriangleAlert />
+                <LuTriangleAlert size={22} />
                 <div>
                     <strong>Scan failed</strong>
                     <p>{error}</p>
@@ -226,195 +176,85 @@ const ScanResult = ({ result, error }) => {
 
     if (!result) return null;
 
-    const {
-        riskAssessment,
-        findings = [],
-        scanType
-    } = result;
-
+    const { riskAssessment, findings = [], scanType } = result;
     const level = riskAssessment?.riskLevel?.toUpperCase();
-    const config = CONFIG[level] || CONFIG.INFORMATIONAL;
+    const key = CONFIG[level] ? level : "INFORMATIONAL";
+    const config = CONFIG[key];
     const VerdictIcon = config.icon;
-
-    const groupedFindings = group(findings);
-
-    const counts = ORDER.reduce((acc, severity) => {
-        acc[severity] = findings.filter(
-            (f) => f.severity?.toUpperCase() === severity
-        ).length;
-        return acc;
-    }, {});
-
+    const grouped = group(findings);
+    const count = (...levels) => findings.filter((f) => levels.includes(severityOf(f))).length;
     const ai = aiStatus(findings);
-
+    const levels = ORDER.filter((l) => grouped.some((f) => f.severity === l));
+    const visible = grouped.filter((f) => filter === "ALL" || f.severity === filter);
     // SMS and Email always use the AI; URL and QR only for unknown domains.
-    const showAi = scanType === "SMS" || scanType === "EMAIL" ||
-        findings.some((f) => f.source === "AIScanner");
+    const showAi = scanType === "SMS" || scanType === "EMAIL" || findings.some((f) => f.source === "AIScanner");
 
     return (
         <section className="scan-result">
-
             {riskAssessment && (
-                <div className={`risk-overview ${level?.toLowerCase() || "informational"}`}>
-                    <div className="risk-header">
-                        <div className="risk-icon">
-                            <VerdictIcon size={23} />
-                        </div>
-
-                        <div className="risk-heading">
-                            <span className="section-label">SCAN ASSESSMENT</span>
-                            <h2>{config.headline}</h2>
-                            <p>{config.label}</p>
-                        </div>
-
-                        <div className="risk-score">
-                            <strong>{shownScore}</strong>
-                            <span>/100</span>
-                        </div>
+                <div className={`verdict ${key.toLowerCase()}`} onPointerMove={spotlight}>
+                    <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
+                    <div className="verdict-copy">
+                        <span className="verdict-badge"><VerdictIcon size={34} /></span>
+                        <h2>{config.headline}</h2>
+                        <p>{config.label}</p>
                     </div>
-
-                    <div className="score-progress">
-                        <div className="score-progress-info">
-                            <span>Risk score</span>
-                            <strong>{shownScore}%</strong>
-                        </div>
-
-                        <div
-                            className="score-track"
-                            role="progressbar"
-                            aria-valuenow={score}
-                            aria-valuemin="0"
-                            aria-valuemax="100"
-                            aria-label="Risk score"
-                        >
-                            <div
-                                className="score-fill"
-                                style={{ width: `${shownScore}%`, transition: "none" }}
-                            />
-                        </div>
-                    </div>
+                    <RiskBar score={score} shown={shown} />
                 </div>
             )}
 
-            <div className="analysis-overview">
-                <div className="analysis-heading">
-                    <div>
-                        <span className="section-label">SCAN REPORT</span>
-                        <h3>Analysis Overview</h3>
-                    </div>
-
-                    <LuCircleCheck size={24} />
-                </div>
-
-                <div className="analysis-stats">
-                    <div className="analysis-stat">
-                        <span>Total Findings</span>
-                        <strong>{findings.length}</strong>
-                    </div>
-
-                    <div className="analysis-stat">
-                        <span>High Priority</span>
-                        <strong>{counts.CRITICAL + counts.HIGH}</strong>
-                    </div>
-
-                    <div className="analysis-stat">
-                        <span>Informational</span>
-                        <strong>{counts.INFORMATIONAL}</strong>
-                    </div>
-                </div>
-
+            <div className="block">
+                <dl className="specs">
+                    <div><dt>Total findings</dt><dd>{findings.length}</dd></div>
+                    <div><dt>High priority</dt><dd>{count("CRITICAL", "HIGH")}</dd></div>
+                    <div><dt>Informational</dt><dd>{count("INFORMATIONAL")}</dd></div>
+                </dl>
                 {showAi && (
-                    <div className={`ai-status ${ai.status}`}>
-                        <div className="ai-icon">
-                            <LuBrain size={19} />
-                        </div>
-
-                        <div className="ai-info">
-                            <strong>AI Analysis</strong>
-                            <span>{ai.description}</span>
-                        </div>
-
-                        <span className="ai-label">{ai.label}</span>
+                    <div className={`ai ${ai.status}`}>
+                        <LuBrain size={22} />
+                        <p><strong>AI Analysis</strong>{ai.description}</p>
+                        <span>{ai.label}</span>
                     </div>
                 )}
             </div>
 
-            <div className="findings-section">
-                <div className="findings-heading">
-                    <div>
-                        <span className="section-label">DETAILED RESULTS</span>
-                        <h3>Security Findings</h3>
+            <div className="block">
+                <h3 className="findings-title">Security findings</h3>
+                {findings.length > 0 && (
+                    <div className="spectrum" aria-hidden="true">
+                        {levels.map((l) => (
+                            <i key={l} className={l.toLowerCase()} style={{ flexGrow: count(l) }} />
+                        ))}
                     </div>
-
-                    <span className="findings-total">
-                        {findings.length} results
-                    </span>
-                </div>
-
-                {groupedFindings.length === 0 ? (
-                    <div className="empty-findings">
-                        <LuCircleCheck size={24} />
+                )}
+                {levels.length > 1 && (
+                    <div className="chips">
+                        {["ALL", ...levels].map((l) => (
+                            <button
+                                type="button" key={l} aria-pressed={filter === l}
+                                className={`chip ${l.toLowerCase()}`} onClick={() => setFilter(l)}
+                            >
+                                {l === "ALL" ? "All" : CONFIG[l].label}
+                            </button>
+                        ))}
+                    </div>
+                )}
+                {grouped.length === 0 ? (
+                    <div className="empty">
+                        <LuCircleCheck size={40} />
                         <strong>No security findings</strong>
                         <p>No issues were identified during this scan.</p>
                     </div>
                 ) : (
-                    <div className="findings-list">
-                        {groupedFindings.map((finding) => {
-                            const severity =
-                                finding.severity?.toUpperCase() || "INFORMATIONAL";
-
-                            const Icon = CONFIG[severity]?.icon || LuInfo;
-
-                            return (
-                                <details
-                                    className={`finding-card ${severity.toLowerCase()}`}
-                                    key={`${severity}|${finding.title}`}
-                                    open={severity !== "INFORMATIONAL"}
-                                >
-                                    <summary className="finding-summary">
-                                        <div className="finding-icon">
-                                            <Icon size={19} />
-                                        </div>
-
-                                        <div className="finding-main">
-                                            <div className="finding-meta">
-                                                <span className="finding-tag">
-                                                    {severity.toLowerCase()}
-                                                </span>
-
-                                                {finding.items.length > 1 && (
-                                                    <span className="finding-count">
-                                                        {finding.items.length} occurrences
-                                                    </span>
-                                                )}
-                                            </div>
-
-                                            <h4 dir="auto">{finding.title}</h4>
-                                        </div>
-
-                                        <LuChevronDown className="finding-chevron" />
-                                    </summary>
-
-                                    <div className="finding-content">
-                                        <div className="finding-divider" />
-
-                                        <div className="finding-descriptions">
-                                            {finding.items.map((item, index) => (
-                                                <FindingDescription
-                                                    key={index}
-                                                    item={item}
-                                                    source={finding.source}
-                                                />
-                                            ))}
-                                        </div>
-                                    </div>
-                                </details>
-                            );
-                        })}
-                    </div>
+                    visible.map((finding, i) => (
+                        <Finding
+                            key={finding.key}
+                            finding={finding}
+                            startOpen={i === 0 && finding.severity !== "INFORMATIONAL"}
+                        />
+                    ))
                 )}
             </div>
-
         </section>
     );
 };
